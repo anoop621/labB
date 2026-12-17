@@ -1,0 +1,81 @@
+#include <stdio.h>
+#include <string.h>
+
+struct emp {
+    int no;
+    char name[50], des[50], dept[50];
+};
+struct emp e[100];         /* kept sorted by emp-no (index) */
+int n = 0;
+
+int find(int no) {
+    int i;
+    for (i = 0; i < n; i++)
+        if (e[i].no == no) return i;
+    return -1;
+}
+
+int main() {
+    int ch, no, i, found;
+    char d[50];
+    struct emp x;
+
+    while (1) {
+        printf("\n======= EMPLOYEE INDEXED RECORD SYSTEM =======\n");
+        printf("1. Add Employee\n2. Search Employee by emp-no\n");
+        printf("3. Remove Employee by emp-no\n4. Display Employees by Department\n");
+        printf("5. Exit\nEnter choice (1-5): ");
+        if (scanf("%d", &ch) != 1) return 0;
+
+        if (ch == 1) {
+            printf("\nEnter Employee Number (emp-no): ");
+            scanf("%d", &x.no);
+            if (find(x.no) != -1) {
+                printf("Error: Employee with emp-no %d already exists!\n", x.no);
+                continue;
+            }
+            printf("Enter Name: ");
+            scanf(" %[^\n]", x.name);
+            printf("Enter Designation: ");
+            scanf(" %[^\n]", x.des);
+            printf("Enter Department: ");
+            scanf(" %[^\n]", x.dept);
+            for (i = n; i > 0 && e[i - 1].no > x.no; i--)
+                e[i] = e[i - 1];
+            e[i] = x;
+            n++;
+            printf("Employee added and indexed successfully.\n");
+        } else if (ch == 2 || ch == 3) {
+            printf("\nEnter emp-no to %s: ", ch == 2 ? "search" : "remove");
+            scanf("%d", &no);
+            i = find(no);
+            if (i == -1)
+                printf("Employee with emp-no %d not found.\n", no);
+            else if (ch == 2) {
+                printf("\n--- Employee Found ---\n");
+                printf("Emp No      : %d\nName        : %s\n", e[i].no, e[i].name);
+                printf("Designation : %s\nDepartment  : %s\n", e[i].des, e[i].dept);
+            } else {
+                for (; i < n - 1; i++)
+                    e[i] = e[i + 1];
+                n--;
+                printf("Employee with emp-no %d removed successfully.\n", no);
+            }
+        } else if (ch == 4) {
+            printf("\nEnter Department name: ");
+            scanf(" %[^\n]", d);
+            printf("\n%-10s %-25s %-20s %-15s\n", "Emp No", "Name", "Designation", "Department");
+            printf("--------------------------------------------------------------------------\n");
+            found = 0;
+            for (i = 0; i < n; i++)
+                if (strcmp(e[i].dept, d) == 0) {
+                    printf("%-10d %-25s %-20s %-15s\n", e[i].no, e[i].name, e[i].des, e[i].dept);
+                    found = 1;
+                }
+            if (!found) printf("No active employees found in department: %s\n", d);
+        } else {
+            printf("Exiting system. Goodbye!\n");
+            return 0;
+        }
+    }
+}
