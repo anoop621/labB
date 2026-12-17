@@ -1,0 +1,75 @@
+#include <stdio.h>
+#include <string.h>
+
+struct part {
+    char no[30], name[50], model[30], desc[100];
+    int used;
+};
+struct part t[17][10];     /* hash table: 17 buckets, 10 places each */
+
+int hash(char k[]) {
+    int i, h = 0;
+    for (i = 0; k[i] != '\0'; i++)
+        h = (h * 31 + k[i]) % 17;
+    return h;
+}
+
+int main() {
+    int ch, opt, i, j, h, count;
+    char key[50];
+    struct part p;
+
+    while (1) {
+        printf("\n====== MACHINE PARTS REPOSITORY (HASH TABLE) ======\n");
+        printf("1. Add Part\n2. Remove Obsolete Part\n");
+        printf("3. Search Part Details\n4. Exit\nEnter choice (1-4): ");
+        if (scanf("%d", &ch) != 1) return 0;
+
+        if (ch == 1) {
+            printf("\nEnter Part Number (e.g., P1001, BOLT23): ");
+            scanf("%s", p.no);
+            printf("Enter Part Name (e.g., Bolt, Wheel): ");
+            scanf(" %[^\n]", p.name);
+            printf("Enter Model Number (e.g., M2024, X100): ");
+            scanf("%s", p.model);
+            printf("Enter Description (e.g., Stainless steel): ");
+            scanf(" %[^\n]", p.desc);
+            p.used = 1;
+            h = hash(p.no);
+            for (j = 0; j < 9 && t[h][j].used; j++);
+            t[h][j] = p;
+            printf("Part '%s' added to repository successfully (Bucket: %d).\n", p.no, h);
+        } else if (ch == 2 || ch == 3) {
+            printf("\n%s Part by:\n", ch == 2 ? "Remove" : "Search");
+            printf("1. Part Number\n2. Model Number\nEnter option (1-2): ");
+            scanf("%d", &opt);
+            printf("Enter identifier to %s: ", ch == 2 ? "remove" : "search");
+            scanf("%s", key);
+            if (ch == 3 && opt == 2)
+                printf("\nMatching parts for Model Number '%s':\n", key);
+            count = 0;
+            for (i = 0; i < 17; i++)
+                for (j = 0; j < 10; j++) {
+                    if (!t[i][j].used) continue;
+                    if (strcmp(opt == 1 ? t[i][j].no : t[i][j].model, key) != 0) continue;
+                    count++;
+                    if (ch == 2) {
+                        t[i][j].used = 0;
+                        continue;
+                    }
+                    if (opt == 1) printf("\nPart Found!\n");
+                    else printf("-----------------------------------\n");
+                    printf("Part Number : %s\nPart Name   : %s\n", t[i][j].no, t[i][j].name);
+                    printf("Model Number: %s\nDescription : %s\n", t[i][j].model, t[i][j].desc);
+                }
+            if (count == 0) printf("No part found matching '%s'.\n", key);
+            else if (ch == 2 && opt == 1)
+                printf("Part with Part Number '%s' removed successfully.\n", key);
+            else if (ch == 2)
+                printf("Removed %d obsolete part(s) matching Model Number '%s'.\n", count, key);
+        } else {
+            printf("Exiting repository. Goodbye!\n");
+            return 0;
+        }
+    }
+}
