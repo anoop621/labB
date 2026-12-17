@@ -1,0 +1,65 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node {
+    int key;
+    char info[100];
+    struct node *left, *right;
+};
+struct node *root = NULL;
+
+void show(struct node *r, int pre) {   /* pre = 1 preorder, 0 inorder */
+    if (r == NULL) return;
+    if (pre) printf("%-10d %-35s\n", r->key, r->info);
+    show(r->left, pre);
+    if (!pre) printf("%-10d %-35s\n", r->key, r->info);
+    show(r->right, pre);
+}
+
+int main() {
+    int ch, k;
+    struct node *n, **p;
+
+    while (1) {
+        printf("\n===== HIERARCHICAL DATA MANAGER (BST) =====\n");
+        printf("1. Insert information\n2. Inorder traversal (Sorted Display)\n");
+        printf("3. Preorder traversal\n4. Quick search by key\n5. Exit\n");
+        printf("Enter your choice (1-5): ");
+        if (scanf("%d", &ch) != 1) return 0;
+
+        if (ch == 1) {
+            n = malloc(sizeof(struct node));
+            printf("Enter numeric key: ");
+            scanf("%d", &n->key);
+            printf("Enter information/label: ");
+            scanf(" %[^\n]", n->info);
+            n->left = n->right = NULL;
+            p = &root;
+            while (*p != NULL && (*p)->key != n->key)
+                p = n->key < (*p)->key ? &(*p)->left : &(*p)->right;
+            if (*p != NULL) {
+                printf("Duplicate key! Key %d already exists.\n", n->key);
+                continue;
+            }
+            *p = n;
+            printf("Inserted node with key %d successfully.\n", n->key);
+        } else if (ch == 2 || ch == 3) {
+            printf("\n%-10s %-35s\n", "Key", "Information");
+            printf("----------------------------------------------\n");
+            show(root, ch == 3);
+        } else if (ch == 4) {
+            printf("Enter numeric key to search: ");
+            scanf("%d", &k);
+            n = root;
+            while (n != NULL && n->key != k)
+                n = k < n->key ? n->left : n->right;
+            if (n != NULL)
+                printf("\nRecord found!\nKey: %d\nInformation: %s\n", n->key, n->info);
+            else
+                printf("\nRecord with key %d not found.\n", k);
+        } else {
+            printf("Exiting Hierarchical Manager. Goodbye!\n");
+            return 0;
+        }
+    }
+}
