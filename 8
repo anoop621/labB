@@ -1,0 +1,95 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct student {
+    char usn[20], name[50], dept[20];
+    int sem;
+    struct student *next;
+};
+struct student *head = NULL;
+
+struct student *create() {
+    struct student *n = malloc(sizeof(struct student));
+    printf("Enter USN: ");
+    scanf("%s", n->usn);
+    printf("Enter Name: ");
+    scanf(" %[^\n]", n->name);
+    printf("Enter Semester (1-8): ");
+    scanf("%d", &n->sem);
+    printf("Enter Department: ");
+    scanf("%s", n->dept);
+    n->next = NULL;
+    return n;
+}
+
+void show(int sem) {       /* sem 0 means show all */
+    struct student *t;
+    printf("%-15s %-25s %-10s %-15s\n", "USN", "Name", "Semester", "Department");
+    printf("------------------------------------------------------------\n");
+    for (t = head; t != NULL; t = t->next)
+        if (sem == 0 || t->sem == sem)
+            printf("%-15s %-25s %-10d %-15s\n", t->usn, t->name, t->sem, t->dept);
+}
+
+int main() {
+    int ch, x;
+    char key[50];
+    struct student *t, *p, *n;
+
+    while (1) {
+        printf("\n========= STUDENT RECORD MANAGEMENT =========\n");
+        printf("1. Add Student Record\n2. View All Student Records\n");
+        printf("3. Display Records by Semester\n4. Insert Student After a Name\n");
+        printf("5. Delete Student Record (by USN or Name)\n6. Exit\n");
+        printf("Enter your choice (1-6): ");
+        if (scanf("%d", &ch) != 1) return 0;
+
+        if (ch == 1) {
+            n = create();
+            if (head == NULL) head = n;
+            else {
+                for (t = head; t->next != NULL; t = t->next);
+                t->next = n;
+                printf("Student record added successfully.\n");
+            }
+        } else if (ch == 2) {
+            printf("\n");
+            show(0);
+        } else if (ch == 3) {
+            printf("Enter Semester to filter (1-8): ");
+            scanf("%d", &x);
+            printf("\n--- Students in Semester %d ---\n", x);
+            show(x);
+        } else if (ch == 4) {
+            printf("Enter target student name after which to insert: ");
+            scanf(" %[^\n]", key);
+            for (t = head; t != NULL && strcmp(t->name, key) != 0; t = t->next);
+            if (t == NULL) continue;
+            printf("\nEnter details for the new student:\n");
+            n = create();
+            n->next = t->next;
+            t->next = n;
+            printf("Record inserted successfully after '%s'.\n", key);
+        } else if (ch == 5) {
+            printf("\nDelete by:\n1. USN\n2. Name\nEnter choice (1-2): ");
+            scanf("%d", &x);
+            printf("Enter %s to delete: ", x == 1 ? "USN" : "Name");
+            scanf(" %[^\n]", key);
+            p = NULL;
+            t = head;
+            while (t != NULL && strcmp(x == 1 ? t->usn : t->name, key) != 0) {
+                p = t;
+                t = t->next;
+            }
+            if (t == NULL) continue;
+            if (p == NULL) head = t->next;
+            else p->next = t->next;
+            free(t);
+            printf("Record matching '%s' deleted successfully.\n", key);
+        } else {
+            printf("Exiting Student Record Management. Goodbye!\n");
+            return 0;
+        }
+    }
+}
